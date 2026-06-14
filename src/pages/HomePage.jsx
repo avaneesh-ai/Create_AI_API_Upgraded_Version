@@ -14,7 +14,7 @@ export default function HomePage() {
       <header className="page-header">
         <div>
           <h2>Welcome, {account?.name?.split(' ')[0]}</h2>
-          <p className="muted">Your API key is ready, powered by the Create_AI chatbot.</p>
+          <p className="muted">Your API key is ready, powered by your Ollama-backed chatbot.</p>
         </div>
       </header>
 
@@ -22,7 +22,7 @@ export default function HomePage() {
         <div className="card glass">
           <div className="card-icon"><i className="ti ti-sparkles" /></div>
           <h3>AI Chatbot</h3>
-          <p className="muted small">Chat with Create_AI's Qwen models using your API key.</p>
+          <p className="muted small">Chat with Qwen models on your Ollama server using your API key.</p>
           <button className="btn btn-primary" style={{ marginTop: 14 }} onClick={() => navigate('/app/chat')}>
             Open chatbot
           </button>

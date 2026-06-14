@@ -46,8 +46,10 @@ export default function SettingsPage() {
     }, 900)
   }
 
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://your-app.vercel.app'
+
   const snippetKey = showKey ? apiKey : maskKey(apiKey)
-  const snippet = `curl https://create-pied.vercel.app/api/messages \\
+  const snippet = `curl ${origin}/api/chat \\
   -H "Authorization: Bearer ${snippetKey}" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -58,7 +60,7 @@ export default function SettingsPage() {
   }'`
 
   function handleCopySnippet() {
-    const realSnippet = `curl https://create-pied.vercel.app/api/messages \\
+    const realSnippet = `curl ${origin}/api/chat \\
   -H "Authorization: Bearer ${apiKey}" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -85,8 +87,9 @@ export default function SettingsPage() {
         <h3>API key</h3>
         <div className="card glass">
           <p className="muted small" style={{ marginBottom: 12 }}>
-            This key is powered by the Create_AI chatbot at create-pied.vercel.app. Use it in your own
-            app to call the chatbot, the same way OpenAI, Anthropic, and Ollama Cloud API keys work.
+            This key is powered by your Ollama server, connected through this app's chat endpoint. Use it
+            in your own app to call the chatbot, the same way OpenAI, Anthropic, and Ollama Cloud API
+            keys work.
           </p>
           <div className="key-row">
             <code className="key-display">{displayKey}</code>
@@ -118,7 +121,7 @@ export default function SettingsPage() {
         <h3>Use it in your app</h3>
         <div className="card glass">
           <p className="muted small" style={{ marginBottom: 12 }}>
-            Send this request from your own app to chat with Create_AI's Qwen models using your key.
+            Send this request from your own app to chat with your Ollama models using your key.
           </p>
           <div className="snippet-wrap">
             <pre className="snippet">{snippet}</pre>
@@ -233,7 +236,7 @@ export default function SettingsPage() {
               Scan this code with your payment app to subscribe to Create_AI_API Pro for $25/year.
             </p>
             <div className="qr-wrap">
-              <QRCodeView value="https://create-pied.vercel.app/pay?plan=pro&amount=25&currency=USD" />
+              <QRCodeView value={`${origin}/pay?plan=pro&amount=25&currency=USD`} />
             </div>
             <p className="muted small" style={{ textAlign: 'center', marginTop: 12 }}>$25.00 / year</p>
             <button className="btn btn-primary btn-block" style={{ marginTop: 16 }} onClick={handleConfirmPayment} disabled={paying}>

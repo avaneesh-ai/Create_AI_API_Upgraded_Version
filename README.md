@@ -1,9 +1,9 @@
 # Create_AI_API
 
 Create_AI_API is a companion app: sign up, confirm a login link, and get an
-API key that's powered by the [Create_AI chatbot](https://create-pied.vercel.app/)
-— use it in your own apps the same way you'd use an OpenAI, Anthropic, or
-Ollama Cloud key.
+API key (`cai-...`) that's powered by your own Ollama server — use it in
+your own apps the same way you'd use an OpenAI, Anthropic, or Ollama Cloud
+key.
 
 ## Sign-up flow
 
@@ -18,10 +18,11 @@ Ollama Cloud key.
 ## What's inside
 
 - **Home** — overview of your account, API key, and quick links.
-- **AI Chatbot** — chat with Create_AI's Qwen models (Qwen3.5, Qwen3-VL 235B,
-  Qwen3-Coder, Qwen3), with prompt chips (Explain, Write, Ideas, Plan) and
-  ChatGPT-style bubbles. Every request is authenticated with your API key
-  and sent to `https://create-pied.vercel.app/api/messages`.
+- **AI Chatbot** — chat with Qwen models on your Ollama server (Qwen3.5,
+  Qwen3-VL 235B, Qwen3-Coder, Qwen3), with prompt chips (Explain, Write,
+  Ideas, Plan) and ChatGPT-style bubbles. Every request is authenticated
+  with your API key and sent to this app's own `/api/chat` endpoint, which
+  forwards it to your Ollama server.
 - **WhatsApp** — configure a WhatsApp number to receive a friendly chatbot
   that answers questions about the app.
 - **Contact us** — call Create_AI; an AI chatbot answers questions about the
@@ -35,6 +36,50 @@ Ollama Cloud key.
   account on this browser. Lists every registered user (masked emails),
   their plan, and a table of Pro subscription payments (amount, method,
   reference, date).
+
+## How the chatbot is powered (Ollama)
+
+This app includes a serverless function at `api/chat.js`, deployed
+automatically by Vercel as `/api/chat`. The browser calls this same-origin
+endpoint (avoiding CORS issues), which:
+
+1. Validates the request's `Authorization: Bearer cai-...` key format.
+2. Maps the friendly model name (e.g. `qwen3.5`) to a real Ollama model name.
+3. Forwards the chat request to `OLLAMA_HOST` (and `OLLAMA_API_KEY` if set).
+4. Returns the reply to the browser.
+
+### Required setup after deploying
+
+In your Vercel project, go to **Settings -> Environment Variables** and add:
+
+| Name             | Required | Description                                                      |
+|------------------|----------|-------------------------------------------------------------------|
+| `OLLAMA_HOST`    | Yes      | URL of your Ollama server, reachable from Vercel (not `localhost`) |
+| `OLLAMA_API_KEY` | No       | Bearer token if your Ollama server/Ollama Cloud requires auth     |
+| `MODEL_MAP_JSON` | No       | JSON map from UI model names to your actual pulled model names    |
+
+Default model mapping (used if `MODEL_MAP_JSON` is not set):
+
+```json
+{
+  "qwen3.5": "qwen2.5:7b",
+  "qwen3-vl-235b": "qwen2-vl:7b",
+  "qwen3-coder": "qwen2.5-coder:7b",
+  "qwen3": "qwen2.5:7b"
+}
+```
+
+Make sure these models are pulled on your Ollama server (`ollama pull qwen2.5:7b`,
+etc.), or override `MODEL_MAP_JSON` with model names you've actually pulled.
+
+After adding the environment variables, redeploy (Vercel does this
+automatically on the next push, or use **Deployments -> Redeploy**).
+
+> `OLLAMA_HOST=http://localhost:11434` will **not** work once deployed —
+> Vercel's servers can't reach your laptop. Use Ollama Cloud or a
+> self-hosted server with a public URL (e.g. via a tunnel or a cloud VM).
+
+
 
 ## Privacy and security
 
@@ -71,13 +116,36 @@ you don't need to log in again.
 
 ## Local development
 
+The `/api/chat` serverless function only runs under Vercel's dev server, not
+plain `vite dev`. To test the full flow locally:
+
 ```bash
-npm install
-npm run dev
+npm install -g vercel
+vercel dev
 ```
+
+Set `OLLAMA_HOST` (and optionally `OLLAMA_API_KEY`) in a `.env` file or via
+`vercel env` for local testing — see `.env.example`.
+
+If you just want to work on the UI without a working chatbot, `npm run dev`
+is fine; `/api/chat` calls will fail with a connection error, which is
+expected.
 
 ## Build
 
 ```bash
 npm run build
 ```
+
+## Troubleshooting
+
+**"I couldn't reach the chatbot right now"** — check, in order:
+
+1. Is `OLLAMA_HOST` set in Vercel's environment variables, and did you
+   redeploy after setting it?
+2. Is `OLLAMA_HOST` a publicly reachable URL (not `localhost`)?
+3. Does your Ollama server have the mapped model pulled (see model mapping
+   table above)? Check the response body in your browser's network tab for
+   `/api/chat` — it includes a `detail` field with the underlying error.
+4. If using Ollama Cloud or a protected server, is `OLLAMA_API_KEY` set
+   correctly?

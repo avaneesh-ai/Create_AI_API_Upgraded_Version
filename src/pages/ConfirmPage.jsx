@@ -54,7 +54,7 @@ export default function ConfirmPage() {
         <>
           <h2>Do you want to login to this app?</h2>
           <p className="sub muted">
-            Confirming will create your API key, powered by the Create_AI chatbot.
+            Confirming will create your API key, powered by your Ollama-backed chatbot.
           </p>
           <div style={{ display: 'flex', gap: 12 }}>
             <button className="btn btn-ghost btn-block" onClick={() => setStage('sent')}>Cancel</button>

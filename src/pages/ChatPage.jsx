@@ -5,7 +5,7 @@ import './PageCommon.css'
 import './ChatPage.css'
 
 const HISTORY_KEY = 'caiapi_chat_history'
-const GREETING = "Hi, I'm the Create_AI chatbot — now running through your Create_AI_API key. Ask me anything about your app, or pick a prompt below to get started."
+const GREETING = "Hi, I'm your Create_AI_API chatbot — running on your connected Ollama server. Ask me anything about your app, or pick a prompt below to get started."
 
 function loadHistory() {
   try {
@@ -74,10 +74,9 @@ export default function ChatPage() {
         persist(working)
         setStreaming(false)
       },
-      onError: () => {
-        working = working.map(m => (m.id === assistantMsg.id
-          ? { ...m, content: "I couldn't reach the Create_AI chatbot right now. Please check your connection and try again." }
-          : m))
+      onError: (err) => {
+        const detail = err?.message || "I couldn't reach the chatbot right now. Please try again."
+        working = working.map(m => (m.id === assistantMsg.id ? { ...m, content: detail } : m))
         persist(working)
         setStreaming(false)
       },
